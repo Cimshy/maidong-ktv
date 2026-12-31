@@ -1,0 +1,26 @@
+# 数据与本地凭据（绝不入库）
+data/
+bin/
+config.json
+*.db
+qq_cookie.json
+qq_pay.json
+
+# 构建产物
+dist/
+build/
+*.spec
+*.exe
+versions/
+
+# 探针/日志
+probe/
+*_err.txt
+*_out.txt
+probe*.txt
+theme_log.txt
+
+# 临时文件
+__pycache__/
+*.pyc
+.DS_Store

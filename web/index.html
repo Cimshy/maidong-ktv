@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>麦动 KTV</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<div class="bg"><span class="g1"></span><span class="g2"></span><span class="lines"></span></div>
+
+<div id="app">
+  <header class="top">
+    <div class="brand">
+      <div class="ava-wrap">
+        <span class="ava-halo"></span>
+        <img class="ava" src="/avatar.png" alt="">
+        <span class="note" style="--dx:-3.6vh;--dy:-3.2vh;--sz:1.4vh;--dly:0s;--dur:3.8s;--c:#ffe6ff">♪</span>
+        <span class="note" style="--dx:3.4vh;--dy:-3.6vh;--sz:1.7vh;--dly:.5s;--dur:4.2s;--c:#e9d0ff">♫</span>
+        <span class="note" style="--dx:.6vh;--dy:-5vh;--sz:2.1vh;--dly:1s;--dur:3.4s;--c:#ffffff">♬</span>
+        <span class="note" style="--dx:5vh;--dy:-1.2vh;--sz:1.3vh;--dly:1.5s;--dur:4s;--c:#cfe6ff">♪</span>
+        <span class="note" style="--dx:-5.2vh;--dy:-4.4vh;--sz:1.6vh;--dly:2s;--dur:4.6s;--c:#ffd9f2">♫</span>
+        <span class="note" style="--dx:-5.6vh;--dy:-.6vh;--sz:1.2vh;--dly:2.5s;--dur:3.6s;--c:#d9f3ff">♩</span>
+        <span class="note" style="--dx:2.2vh;--dy:-5.6vh;--sz:1.5vh;--dly:3s;--dur:4.8s;--c:#ffe9a8">♬</span>
+      </div>
+      <span class="wm">麦动</span>
+    </div>
+
+    <div class="search">
+      <svg viewBox="0 0 24 24" class="ico"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16.5 16.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      <input id="q" placeholder="搜索" autocomplete="off" spellcheck="false">
+      <button id="qClear" class="x" title="清空">×</button>
+    </div>
+
+    <div class="topbtns">
+      <button id="btnQueue" class="tp tabbtn" data-tab="queue">已点 <b id="qCount">0</b></button>
+      <button id="btnTrack" class="tp">伴唱</button>
+      <button id="btnNext" class="tp">切歌</button>
+      <button id="btnPlay" class="tp">▶ 暂停</button>
+      <button id="btnReplay" class="tp">重唱</button>
+      <button id="btnTune" class="tp">调音</button>
+      <button id="btnScore" class="tp">评分</button>
+      <button id="btnQQ" class="tp">QQ音乐</button>
+      <button id="btnFull" class="tp icon" title="全屏">⛶</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stage">
+      <div class="screen" id="screen">
+        <video id="video" playsinline></video>
+        <!-- v2.16 原唱 MV / 演唱会画面层（静音叠在音频流上面） -->
+        <video id="mv" class="mv" playsinline muted></video>
+        <div class="idle" id="idle">
+          <div class="idle-title">点歌开始</div>
+          <div class="idle-sub">右侧选歌，或直接搜索歌名 / 歌手</div>
+        </div>
+        <div class="banner" id="banner">
+          <div class="b-title" id="nowName">—</div>
+          <div class="b-sub" id="nowSinger"></div>
+        </div>
+        <div class="loading" id="loading"><span></span>正在取歌…</div>
+        <!-- v2.16 KTV 歌词（当前句逐字擦亮，上一句/下一句做上下文） -->
+        <div class="kvshade" id="kvShade"></div>
+        <div class="ktv" id="ktv">
+          <div class="ktv-l kp-prev" id="ktvPrev"></div>
+          <div class="ktv-l kp-cur" id="ktvCur"><span class="kt-base" id="ktvCurBase"></span><span class="kt-fill" id="ktvCurFill"></span></div>
+          <div class="ktv-l kp-next" id="ktvNext"></div>
+        </div>
+        <div class="ktvtog" id="ktvTog">
+          <button id="btnLyric" class="kp on" title="歌词开关">词</button>
+          <button id="btnMv" class="kp on" title="MV / 演唱会画面开关">MV</button>
+        </div>
+        <!-- v2.7 取不到歌时留下的常驻提示（不再一闪就没） -->
+        <div class="snote" id="snote">
+          <div class="sn-t" id="snTitle">暂时取不到歌</div>
+          <div class="sn-s" id="snSub"></div>
+        </div>
+        <div class="tap" id="tap">点击画面任意处开始播放</div>
+
+        <!-- 评分 / 音准线 -->
+        <div class="scorebox" id="scoreBox">
+          <div class="score-head">
+            <div class="sc-now"><b id="scoreNow">—</b><span>本段</span></div>
+            <div class="sc-info">
+              <div class="sc-total">总分 <b id="scoreTotal">—</b></div>
+              <div class="sc-tip" id="scoreTip">开麦后跟着原唱唱，绿点压在线上就准</div>
+            </div>
+            <div class="sc-grade" id="scoreGrade">—</div>
+            <button id="scoreBack" class="back sc-back" title="返回">‹ 返回</button>
+          </div>
+          <canvas id="pitchCanvas"></canvas>
+          <div class="sc-legend"><i class="lg-ref"></i>原唱音高<i class="lg-me"></i>你的音高</div>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <div class="bar" id="bar"><i id="barFill"></i></div>
+        <div class="time"><span id="tCur">00:00</span> / <span id="tDur">00:00</span></div>
+      </div>
+
+      <div class="bottiles">
+        <button class="btile b-green tabbtn" data-tab="recent"><span>常唱</span><i><img src="/icons/mic.png" alt=""></i></button>
+        <button class="btile b-purple tabbtn" data-tab="fav"><span>收藏</span><i><img src="/icons/gift.png" alt=""></i></button>
+        <button class="btile b-blue tabbtn" data-tab="lang"><span>分类</span><i><img src="/icons/vinyl.png" alt=""></i></button>
+        <button class="btile b-pink tabbtn" data-tab="online"><span>网络</span><i><img src="/icons/planet.png" alt=""></i></button>
+      </div>
+    </section>
+
+    <aside class="tilecol">
+      <button class="tile t-rank tabbtn" data-tab="hot"><span>排行榜</span><i><img src="/icons/crown.png" alt=""></i></button>
+      <button class="tile t-name tabbtn" data-tab="name"><span>歌名</span><i><img src="/icons/horn.png" alt=""></i></button>
+      <button class="tile t-singer tabbtn" data-tab="singer"><span>歌星</span><i><img src="/icons/star.png" alt=""></i></button>
+    </aside>
+
+    <aside class="poster" id="poster">
+      <div class="pnotes" id="pnotes" aria-hidden="true">
+        <span>♪</span><span>♫</span><span>♬</span><span>♩</span>
+        <span>♪</span><span>♫</span><span>♬</span><span>♩</span>
+        <span>♪</span><span>♫</span><span>♬</span><span>♩</span>
+      </div>
+      <div class="poster-in">
+        <div class="poster-title" id="posterTitle">麦动 KTV</div>
+        <div class="poster-sub" id="posterSub">选一首歌，开唱</div>
+      </div>
+      <div class="dots" id="posterDots"><i class="on"></i><i></i><i></i></div>
+    </aside>
+  </main>
+
+  <footer class="bottom">
+    <button id="btnGuess" class="guess">💗 猜你想唱</button>
+    <div class="bright">
+      <button id="btnQr" class="tp">扫码点歌</button>
+      <button id="btnSet" class="tp">设置</button>
+      <button id="btnExit" class="tp">退出</button>
+    </div>
+  </footer>
+
+  <!-- 右侧抽屉：各种列表 -->
+  <aside class="drawer" id="drawer">
+    <div class="panel-head">
+      <h2 id="panelTitle">排行榜</h2>
+      <span class="hint" id="panelHint"></span>
+      <button id="panelBack" class="back" title="返回上一级">‹ 返回</button>
+      <button id="drawerClose" class="close" title="收起">✕</button>
+    </div>
+    <div class="qfilter" id="qFilter" hidden>
+      <span class="qfico">🔍</span>
+      <input id="qFilterInput" placeholder="搜索已点的歌 / 歌手" autocomplete="off">
+      <button id="qFilterClear" class="tp mini" title="清空">✕</button>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="panel-foot" id="panelFoot"></div>
+  </aside>
+
+  <!-- 调音 -->
+  <div class="sheet" id="tuneBox">
+    <div class="sheet-head"><div class="sheet-t">调音</div><button id="tuneBack" class="back" title="返回">‹ 返回</button></div>
+    <label class="sl">伴奏 <input id="vol" type="range" min="0" max="100" value="100"></label>
+    <label class="sl">麦克风 <input id="micVol" class="micvol" type="range" min="0" max="100" value="70"></label>
+    <div class="sheet-row">
+      <button id="btnMic" class="tp">🎤 麦克风</button>
+      <button id="btnMute" class="tp">🔊 静音</button>
+    </div>
+    <div class="sheet-tip">麦克风要戴耳机或用外接音箱，否则会啸叫</div>
+  </div>
+
+  <!-- 弹层：扫码点歌 / 设置 -->
+  <div class="modal" id="modal">
+    <div class="modal-in">
+      <div class="modal-head"><h3 id="modalTitle">扫码点歌</h3><button id="modalBack" class="back" title="返回">‹ 返回</button></div>
+      <div id="modalBody"></div>
+      <button id="modalClose" class="tp">关闭</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
