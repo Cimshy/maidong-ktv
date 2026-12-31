@@ -4,6 +4,14 @@
 
 > 本项目仅用于个人在家练歌/自娱，所有音源都走你本人登录的账号，请勿用于任何商业用途或二次分发音乐内容。
 
+## 直接下载（Windows 便携版）
+
+到 [Releases](https://github.com/Cimshy/maidong-ktv/releases/latest) 下载 `maidong-ktv_v2.20_portable_win64.zip`（约 272MB），解压后双击 `麦动KTV.exe` 即可，**不需要装 Python 或任何依赖**。
+
+- 解压后 `麦动KTV.exe`、`bin\`、`data\` 必须放在同一层目录，不要只拷 exe
+- 首次运行若提示缺少「Microsoft Edge WebView2 运行时」，点确定自动安装（Win10 21H2 之后 / Win11 一般自带）
+- 7788 端口被占用会自动换端口；QQ 音乐登录态属于本机数据，换电脑后重新扫码登录一次
+
 ## 功能
 
 - **曲库检索**：本地 SQLite 曲库（可选），支持按歌名/歌手搜索、分类、常唱、收藏
